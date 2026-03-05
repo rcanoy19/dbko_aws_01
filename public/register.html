@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - My Personal Database</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <img src="/images/dbko_logo_01.png" alt="DBKO Logo" class="form-logo" onerror="this.style.display='none'">
+            <h1>Create Account</h1>
+            <p class="subtitle">Register for a new account</p>
+            
+            <!-- Error message display -->
+            <div id="error-message" class="message error-message" style="display: none;"></div>
+            
+            <!-- Success message display -->
+            <div id="success-message" class="message success-message" style="display: none;"></div>
+            
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="username">Username *</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        placeholder="Choose a username"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="Minimum 6 characters"
+                        minlength="6"
+                        required
+                    >
+                    <small class="form-hint">At least 6 characters</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password *</label>
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        name="confirmPassword" 
+                        placeholder="Re-enter your password"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="your.email@example.com"
+                        required
+                    >
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input 
+                            type="text" 
+                            id="firstName" 
+                            name="firstName" 
+                            placeholder="John"
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input 
+                            type="text" 
+                            id="lastName" 
+                            name="lastName" 
+                            placeholder="Doe"
+                        >
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group" style="flex: 0 0 30%;">
+                        <label for="countryPhoneCode">Code</label>
+                        <input 
+                            type="text" 
+                            id="countryPhoneCode" 
+                            name="countryPhoneCode" 
+                            placeholder="+1"
+                            maxlength="5"
+                        >
+                    </div>
+                    
+                    <div class="form-group" style="flex: 1;">
+                        <label for="phone">Phone Number</label>
+                        <input 
+                            type="tel" 
+                            id="phone" 
+                            name="phone" 
+                            placeholder="123-456-7890"
+                        >
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Register</button>
+            </form>
+            
+            <p class="form-footer">
+                Already have an account? 
+                <a href="/login.html">Login here</a>
+            </p>
+        </div>
+    </div>
+    
+    <script src="/js/script.js"></script>
+    <script>
+        // Handle registration form submission
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const email = document.getElementById('email').value;
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const countryPhoneCode = document.getElementById('countryPhoneCode').value;
+            const phone = document.getElementById('phone').value;
+            
+            // Clear previous messages
+            hideMessage('error-message');
+            hideMessage('success-message');
+            
+            // Client-side validation
+            if (password !== confirmPassword) {
+                showMessage('error-message', 'Passwords do not match');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showMessage('error-message', 'Password must be at least 6 characters long');
+                return;
+            }
+            
+            // Validate email format if provided
+            if (email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(email)) {
+                    showMessage('error-message', 'Please provide a valid email address');
+                    return;
+                }
+            }
+            
+            // Disable submit button to prevent double submission
+            const submitButton = e.target.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Creating account...';
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        username, 
+                        password,
+                        email, 
+                        firstName, 
+                        lastName, 
+                        countryPhoneCode, 
+                        phone 
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('success-message', data.message);
+                    // Redirect to login page after successful registration
+                    setTimeout(() => {
+                        window.location.href = '/login.html?success=Account created successfully! Please login.';
+                    }, 1500);
+                } else {
+                    showMessage('error-message', data.message);
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Register';
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showMessage('error-message', 'An error occurred. Please try again.');
+                submitButton.disabled = false;
+                submitButton.textContent = 'Register';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - My Personal Database</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <img src="/images/dbko_logo_01.png" alt="DBKO Logo" class="form-logo" onerror="this.style.display='none'">
+            <h1>Welcome </h1>
+            <p class="subtitle">Login to your account</p>
+            
+            <!-- Error message display -->
+            <div id="error-message" class="message error-message" style="display: none;"></div>
+            
+            <!-- Success message display -->
+            <div id="success-message" class="message success-message" style="display: none;"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        placeholder="Enter your username"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            
+            <p class="form-footer">
+                Don't have an account? 
+                <a href="/register.html">Register here</a>
+            </p>
+        </div>
+    </div>
+    
+    <script src="/js/script.js"></script>
+    <script>
+        // Handle login form submission
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Clear previous messages
+            hideMessage('error-message');
+            hideMessage('success-message');
+            
+            // Disable submit button to prevent double submission
+            const submitButton = e.target.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            submitButton.textContent = 'Logging in...';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage('success-message', data.message);
+                    // Redirect to dashboard after successful login
+                    setTimeout(() => {
+                        window.location.href = '/dashboard';
+                    }, 500);
+                } else {
+                    showMessage('error-message', data.message);
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Login';
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage('error-message', 'An error occurred. Please try again.');
+                submitButton.disabled = false;
+                submitButton.textContent = 'Login';
+            }
+        });
+        
+        // Check for URL parameters (e.g., success message from registration)
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const successMsg = urlParams.get('success');
+            const errorMsg = urlParams.get('error');
+            
+            if (successMsg) {
+                showMessage('success-message', successMsg);
+            }
+            if (errorMsg) {
+                showMessage('error-message', errorMsg);
+            }
+        });
+    </script>
+</body>
+</html>

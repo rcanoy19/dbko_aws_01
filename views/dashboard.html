@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - My Personal Database</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Navigation bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <img src="/images/dbko_logo_01.png" alt="DBKO Logo" class="nav-logo" onerror="this.style.display='none'">
+                <h2>My Personal Database</h2>
+            </div>
+            <div class="nav-menu">
+                <span id="user-display" class="user-info"></span>
+                <button id="logout-btn" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main content -->
+    <div class="dashboard-container">
+        <div class="welcome-card">
+            <h1>Welcome to Your Dashboard</h1>
+            <p id="welcome-message" class="welcome-text"></p>
+            
+            <div class="user-details-card">
+                <h3>Your Account Information</h3>
+                <div class="user-details">
+                    <div class="detail-row">
+                        <span class="detail-label">Email:</span>
+                        <span id="user-email" class="detail-value"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">First Name:</span>
+                        <span id="user-first-name" class="detail-value"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Last Name:</span>
+                        <span id="user-last-name" class="detail-value"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Account Type:</span>
+                        <span id="user-admin" class="detail-value"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <h3>🎉 Authentication Successful!</h3>
+                <p>You have successfully logged in to your account. This is a protected page that can only be accessed by authenticated users.</p>
+                <p class="info-text">
+                    This application demonstrates:
+                </p>
+                <ul class="feature-list">
+                    <li>✓ Secure password hashing with bcrypt</li>
+                    <li>✓ Session-based authentication with Express</li>
+                    <li>✓ Oracle Database integration with connection pooling</li>
+                    <li>✓ Protected routes with authentication middleware</li>
+                    <li>✓ SQL injection prevention using bind variables</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/script.js"></script>
+    <script>
+        // Load user information when page loads
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('/api/auth/check');
+                const data = await response.json();
+                
+                if (data.authenticated && data.user) {
+                    const user = data.user;
+                    
+                    // Display user information
+                    const displayName = user.firstName || user.username.split('@')[0];
+                    document.getElementById('welcome-message').textContent = 
+                        `Hello, ${displayName}! You are successfully logged in.`;
+                    
+                    document.getElementById('user-display').textContent = 
+                        `👤 ${displayName}`;
+                    
+                    document.getElementById('user-email').textContent = 
+                        user.username || 'N/A';
+                    
+                    document.getElementById('user-first-name').textContent = 
+                        user.firstName || 'Not provided';
+                    
+                    document.getElementById('user-last-name').textContent = 
+                        user.lastName || 'Not provided';
+                    
+                    document.getElementById('user-admin').textContent = 
+                        user.isAdmin ? 'Administrator' : 'Regular User';
+                } else {
+                    // User is not authenticated, redirect to login
+                    window.location.href = '/login.html?error=Please login to access this page';
+                }
+            } catch (error) {
+                console.error('Error checking authentication:', error);
+                window.location.href = '/login.html?error=Session expired. Please login again.';
+            }
+        });
+        
+        // Handle logout button click
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/auth/logout', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Redirect to login page after logout
+                    window.location.href = '/login.html?success=You have been logged out successfully';
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert('An error occurred during logout');
+            }
+        });
+    </script>
+</body>
+</html>
